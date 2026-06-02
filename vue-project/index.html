@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script setup>
+import { ref, computed } from 'vue'
+
+const taskTitle = ref('')
+const taskPriority = ref('Low')
+
+const tasks = ref([])
+
+const addTask = () => {
+  if (!taskTitle.value.trim()) return
+
+  tasks.value.push({
+    id: Date.now(),
+    title: taskTitle.value,
+    priority: taskPriority.value,
+    done: false
+  })
+
+  taskTitle.value = ''
+  taskPriority.value = 'Low'
+}
+
+const doneCount = computed(() => {
+  return tasks.value.filter(task => task.done).length
+})
+
+const toggleTask = (task) => {
+  task.done = !task.done
+}
+</script>
+
+<template>
+  <div class="container">
+    <h2>Task Manager</h2>
+
+    <div class="form">
+      <input
+        v-model="taskTitle"
+        @keyup.enter="addTask"
+        placeholder="Enter task"
+      />
+
+      <select v-model="taskPriority">
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+      </select>
+
+      <button @click="addTask">
+        Add Task
+      </button>
+    </div>
+
+    <p>
+      {{ doneCount }} of {{ tasks.length }} done
+    </p>
+
+    <ul>
+      <li v-for="task in tasks" :key="task.id">
+        <input
+          type="checkbox"
+          v-model="task.done"
+        />
+
+        <span :class="{ completed: task.done }">
+          {{ task.title }}
+        </span>
+
+        <span
+          class="badge"
+          :class="{
+            low: task.priority === 'Low',
+            medium: task.priority === 'Medium',
+            high: task.priority === 'High'
+          }"
+        >
+          {{ task.priority }}
+        </span>
+      </li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+
+</style>
+    <title>Vite App</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
